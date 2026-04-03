@@ -1,5 +1,5 @@
 # Monitoreo de Nivel de Tanque de Líquido – Lógica Combinacional (Ladder)
-**Curso:** Automatización Industrial | **Estudiante:** [Tu nombre]  
+**Curso:** Automatización y control de procesos | **Estudiante:** Giovanni Andrea Raffa Fiorello  
 **Fecha:** Abril 2026 | **Universidad:** Universidad de La Sabana
 
 ---

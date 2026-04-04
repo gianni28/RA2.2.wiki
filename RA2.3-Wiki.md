@@ -62,11 +62,11 @@ El sistema monitorea el nivel de un tanque de líquido químico utilizando tres 
 | 1 | 0 | 1 | ❌ Imposible | 0 | 0 | 0 | 0 | 1 |
 
 ### Ecuaciones Booleanas
-H4 = /B3 · /B2 · /B1
-H2 = /B3 · /B2 · B1
-H1 = /B3 · B2 · B1
-H3 = B3 · B2 · B1
-H5 = (B3·/B2) + (B2·/B1) + (B3·/B1)
+* H4 = /B3 · /B2 · /B1
+* H2 = /B3 · /B2 · B1
+* H1 = /B3 · B2 · B1
+* H3 = B3 · B2 · B1
+* H5 = (B3·/B2) + (B2·/B1) + (B3·/B1)
 
 ---
 

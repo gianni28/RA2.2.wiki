@@ -237,7 +237,7 @@ With the firmware loaded on the Arduino, the 4 valid combinations were tested by
 
 > 📷 **[Insert photo of hardware showing H1 on (correct level)]**
 
-> 🎥 **[Insert link to demonstration video]**
+> 🎥 **[(https://youtu.be/-0VYJbcyack)]**
 
 ---
 

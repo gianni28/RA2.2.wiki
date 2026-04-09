@@ -83,8 +83,8 @@ The Ladder program was developed in CODESYS using global variables declared in t
 **Global variables (GVL):**
 ```pascal
 VAR_GLOBAL
-    B1 : BOOL; (* Tank empty sensor - bottom *)
-    B2 : BOOL; (* Minimum fill level sensor - middle *)
+    B1 : BOOL; (* Minimum fill level sensor - bottom *)
+    B2 : BOOL; (* Correct level sensor - middle *)
     B3 : BOOL; (* Overflow sensor - top *)
     H1 : BOOL; (* Level correct *)
     H2 : BOOL; (* Level too low *)

@@ -1,205 +1,204 @@
-# Monitoreo de Nivel de Tanque de Líquido – Lógica Combinacional (Ladder)
-**Curso:** Automatización y control de procesos | **Estudiante:** Giovanni Andrea Raffa Fiorello  
-**Fecha:** Abril 2026 | **Universidad:** Universidad de La Sabana
+# Liquid Tank Level Monitoring – Combinational Logic (Ladder)
+**Course:** Automation and Process Control | **Student:** Giovanni Andrea Raffa Fiorello  
+**Date:** April 2026 | **University:** Universidad de La Sabana
 
 ---
 
-## Tabla de Contenidos
-1. [Planteamiento del Problema](#1-planteamiento-del-problema)
-2. [Descripción del Sistema](#2-descripción-del-sistema)
-3. [Tabla de Verdad y Diseño Lógico](#3-tabla-de-verdad-y-diseño-lógico)
-4. [Diseño Ladder en CODESYS](#4-diseño-ladder-en-codesys)
-5. [Diseño del HMI en CODESYS](#5-diseño-del-hmi-en-codesys)
-6. [Simulación y Validación en CODESYS](#6-simulación-y-validación-en-codesys)
-7. [Esquema del Circuito en Hardware](#7-esquema-del-circuito-en-hardware)
-8. [Implementación en OpenPLC](#8-implementación-en-openplc)
-9. [Validación con Hardware Real](#9-validación-con-hardware-real)
-10. [Conclusiones](#10-conclusiones)
-11. [Referencias](#11-referencias)
+## Table of Contents
+1. [Problem Statement](#1-problem-statement)
+2. [System Description](#2-system-description)
+3. [Truth Table and Logic Design](#3-truth-table-and-logic-design)
+4. [Ladder Design in CODESYS](#4-ladder-design-in-codesys)
+5. [HMI Design in CODESYS](#5-hmi-design-in-codesys)
+6. [Simulation and Validation in CODESYS](#6-simulation-and-validation-in-codesys)
+7. [Hardware Circuit Schematic](#7-hardware-circuit-schematic)
+8. [OpenPLC Implementation](#8-openplc-implementation)
+9. [Hardware Validation](#9-hardware-validation)
+10. [Conclusions](#10-conclusions)
+11. [References](#11-references)
 
 ---
 
-## 1. Planteamiento del Problema
+## 1. Problem Statement
 
-¿Cómo puede la automatización industrial utilizarse para monitorear los niveles de un tanque de líquido químico, reduciendo así el consumo de energía y el desperdicio de líquido?
+How can industrial automation be utilized to monitor the levels of a chemical liquid tank, thereby reducing energy consumption and liquid waste?
 
-En la industria química, el monitoreo manual de niveles de tanques es costoso, impreciso y propenso a errores humanos. La automatización mediante lógica Ladder implementada en un PLC permite detectar en tiempo real el estado del tanque (vacío, nivel bajo, nivel correcto, desbordamiento o fallo de sensor), activando las señales de alerta correspondientes sin intervención humana continua.
+In the chemical industry, manual monitoring of tank levels is costly, imprecise, and prone to human error. Automation through Ladder logic implemented on a PLC allows real-time detection of the tank's state (empty, low level, correct level, overflow, or sensor fault), activating the corresponding alert signals without continuous human intervention.
 
 ---
 
-## 2. Descripción del Sistema
+## 2. System Description
 
-El sistema monitorea el nivel de un tanque de líquido químico utilizando tres sensores binarios y cinco indicadores luminosos. Los sensores están posicionados físicamente en distintas alturas del tanque, lo que impone una restricción física: si el sensor superior detecta líquido, los inferiores también deben detectarlo. Cualquier combinación que viole esta restricción física se considera un error de sensor.
+The system monitors the level of a chemical liquid tank using three binary sensors and five light indicators. The sensors are physically positioned at different heights of the tank, which imposes a physical constraint: if the upper sensor detects liquid, the lower ones must also detect it. Any combination that violates this physical constraint is considered a sensor error.
 
-**Entradas (Sensores):**
-| Variable | Descripción |
+**Inputs (Sensors):**
+| Variable | Description |
 |----------|-------------|
-| B1 | Sensor de tanque vacío (parte inferior) |
-| B2 | Sensor de nivel mínimo de llenado (parte media) |
-| B3 | Sensor de desbordamiento (parte superior) |
+| B1 | Tank empty sensor (bottom) |
+| B2 | Minimum fill level sensor (middle) |
+| B3 | Overflow sensor (top) |
 
-**Salidas (Indicadores):**
-| Variable | Descripción |
+**Outputs (Indicators):**
+| Variable | Description |
 |----------|-------------|
-| H1 | Nivel de llenado correcto |
-| H2 | Nivel de llenado demasiado bajo |
-| H3 | Nivel de llenado demasiado alto |
-| H4 | Tanque vacío |
-| H5 | Error – señal de sensor defectuoso |
+| H1 | Fill level correct |
+| H2 | Fill level too low |
+| H3 | Fill level too high |
+| H4 | Tank empty |
+| H5 | Error – faulty sensor signal |
 
-> ⚠️ **Nota:** Si una combinación de señales es físicamente imposible debido a un sensor defectuoso, H5 se activa. El caso en que los tres sensores leen 0 (tanque vacío) **no** se considera un error.
-
----
-
-## 3. Tabla de Verdad y Diseño Lógico
-
-### Tabla de Verdad
-| B3 | B2 | B1 | Estado | H1 | H2 | H3 | H4 | H5 |
-|----|----|----|--------|----|----|----|----|-----|
-| 0 | 0 | 0 | Tanque vacío | 0 | 0 | 0 | 1 | 0 |
-| 0 | 0 | 1 | Nivel muy bajo | 0 | 1 | 0 | 0 | 0 |
-| 0 | 1 | 1 | Nivel correcto | 1 | 0 | 0 | 0 | 0 |
-| 1 | 1 | 1 | Desbordamiento | 0 | 0 | 1 | 0 | 0 |
-| 0 | 1 | 0 | ❌ Imposible | 0 | 0 | 0 | 0 | 1 |
-| 1 | 0 | 0 | ❌ Imposible | 0 | 0 | 0 | 0 | 1 |
-| 1 | 1 | 0 | ❌ Imposible | 0 | 0 | 0 | 0 | 1 |
-| 1 | 0 | 1 | ❌ Imposible | 0 | 0 | 0 | 0 | 1 |
-
-De las 8 combinaciones posibles con 3 bits, solo 4 son físicamente válidas. Las otras 4 indican fallo de sensor y activan H5.
-
-### Ecuaciones Booleanas
-* **H4** = /B3 · /B2 · /B1 → Tanque vacío: ningún sensor activo
-* **H2** = /B3 · /B2 · B1 → Solo el sensor inferior activo
-* **H1** = /B3 · B2 · B1 → Sensores inferior y medio activos
-* **H3** = B3 · B2 · B1 → Los tres sensores activos
-* **H5** = (B3·/B2) + (B2·/B1) + (B3·/B1) → Combinación físicamente imposible
+> ⚠️ **Note:** If a signal combination is physically impossible due to a faulty sensor, H5 is activated. The case where all three sensors read 0 (tank empty) is **not** considered an error.
 
 ---
 
-## 4. Diseño Ladder en CODESYS
+## 3. Truth Table and Logic Design
 
-El programa Ladder fue desarrollado en CODESYS usando variables globales declaradas en el GVL (Global Variable List). Se implementaron 5 redes (rungs), una por cada salida del sistema.
+### Truth Table
+| B3 | B2 | B1 | State | H1 | H2 | H3 | H4 | H5 |
+|----|----|----|-------|----|----|----|----|-----|
+| 0 | 0 | 0 | Tank empty | 0 | 0 | 0 | 1 | 0 |
+| 0 | 0 | 1 | Level too low | 0 | 1 | 0 | 0 | 0 |
+| 0 | 1 | 1 | Level correct | 1 | 0 | 0 | 0 | 0 |
+| 1 | 1 | 1 | Overflow | 0 | 0 | 1 | 0 | 0 |
+| 0 | 1 | 0 | ❌ Impossible | 0 | 0 | 0 | 0 | 1 |
+| 1 | 0 | 0 | ❌ Impossible | 0 | 0 | 0 | 0 | 1 |
+| 1 | 1 | 0 | ❌ Impossible | 0 | 0 | 0 | 0 | 1 |
+| 1 | 0 | 1 | ❌ Impossible | 0 | 0 | 0 | 0 | 1 |
 
-**Variables globales (GVL):**
+Of the 8 possible combinations with 3 bits, only 4 are physically valid. The other 4 indicate sensor failure and activate H5.
 
-```
+### Boolean Equations
+* **H4** = /B3 · /B2 · /B1 → Tank empty: no sensor active
+* **H2** = /B3 · /B2 · B1 → Only bottom sensor active
+* **H1** = /B3 · B2 · B1 → Bottom and middle sensors active
+* **H3** = B3 · B2 · B1 → All three sensors active
+* **H5** = (B3·/B2) + (B2·/B1) + (B3·/B1) → Physically impossible combination
+
+---
+
+## 4. Ladder Design in CODESYS
+
+The Ladder program was developed in CODESYS using global variables declared in the GVL (Global Variable List). Five networks (rungs) were implemented, one for each system output.
+
+**Global variables (GVL):**
+```pascal
 VAR_GLOBAL
-B1 : BOOL; (* Sensor tanque vacío - parte inferior )
-B2 : BOOL; ( Sensor nivel mínimo - parte media )
-B3 : BOOL; ( Sensor desbordamiento - parte superior )
-H1 : BOOL; ( Nivel correcto )
-H2 : BOOL; ( Nivel muy bajo )
-H3 : BOOL; ( Nivel demasiado alto )
-H4 : BOOL; ( Tanque vacío )
-H5 : BOOL; ( Error - sensor defectuoso *)
+    B1 : BOOL; (* Tank empty sensor - bottom *)
+    B2 : BOOL; (* Minimum fill level sensor - middle *)
+    B3 : BOOL; (* Overflow sensor - top *)
+    H1 : BOOL; (* Level correct *)
+    H2 : BOOL; (* Level too low *)
+    H3 : BOOL; (* Level too high *)
+    H4 : BOOL; (* Tank empty *)
+    H5 : BOOL; (* Error - faulty sensor *)
 END_VAR
 ```
 
-**Descripción de cada rung:**
+**Rung description:**
 
-| Rung | Lógica | Salida |
-|------|--------|--------|
-| 1 | /B1 · /B2 · /B3 | H4 – Tanque vacío |
-| 2 | B1 · /B2 · /B3 | H2 – Nivel muy bajo |
-| 3 | B1 · B2 · /B3 | H1 – Nivel correcto |
-| 4 | B1 · B2 · B3 | H3 – Desbordamiento |
+| Rung | Logic | Output |
+|------|-------|--------|
+| 1 | /B1 · /B2 · /B3 | H4 – Tank empty |
+| 2 | B1 · /B2 · /B3 | H2 – Level too low |
+| 3 | B1 · B2 · /B3 | H1 – Level correct |
+| 4 | B1 · B2 · B3 | H3 – Overflow |
 | 5 | (B3·/B2) + (B2·/B1) + (B3·/B1) | H5 – Error |
 
-> 📷 **[Insertar captura del programa Ladder completo en CODESYS]**
+> 📷 **[Insert screenshot of the complete Ladder program in CODESYS]**
 
-> 📷 **[Insertar captura del GVL con las variables declaradas]**
-
----
-
-## 5. Diseño del HMI en CODESYS
-
-El HMI fue diseñado en CODESYS Visualization e incluye los siguientes elementos:
-
-- **3 switches interactivos** vinculados a las variables B1, B2 y B3, que permiten simular el estado de los sensores durante la simulación
-- **5 lámparas indicadoras** vinculadas a H1, H2, H3, H4 y H5, con colores diferenciados para cada estado
-- **Etiquetas de texto** descriptivas para cada elemento
-
-**Colores de las lámparas:**
-| Lámpara | Color | Estado |
-|---------|-------|--------|
-| H1 | Verde | Nivel correcto |
-| H2 | Amarillo | Nivel muy bajo |
-| H3 | Rojo | Desbordamiento |
-| H4 | Gris | Tanque vacío |
-| H5 | Rojo intenso | Error de sensor |
-
-> 📷 **[Insertar captura del HMI en modo diseño]**
-
-> 📷 **[Insertar captura del HMI en modo simulación con una combinación activa]**
+> 📷 **[Insert screenshot of the GVL with declared variables]**
 
 ---
 
-## 6. Simulación y Validación en CODESYS
+## 5. HMI Design in CODESYS
 
-La simulación se realizó usando el simulador virtual **CODESYS Control Win V3**, sin necesidad de hardware físico. Se probaron las 8 combinaciones posibles de sensores:
+The HMI was designed in CODESYS Visualization and includes the following elements:
 
-| Prueba | B3 | B2 | B1 | Resultado esperado | Resultado obtenido |
-|--------|----|----|----|--------------------|-------------------|
-| 1 | 0 | 0 | 0 | H4 = TRUE | ✅ Correcto |
-| 2 | 0 | 0 | 1 | H2 = TRUE | ✅ Correcto |
-| 3 | 0 | 1 | 1 | H1 = TRUE | ✅ Correcto |
-| 4 | 1 | 1 | 1 | H3 = TRUE | ✅ Correcto |
-| 5 | 0 | 1 | 0 | H5 = TRUE | ✅ Correcto |
-| 6 | 1 | 0 | 0 | H5 = TRUE | ✅ Correcto |
-| 7 | 1 | 1 | 0 | H5 = TRUE | ✅ Correcto |
-| 8 | 1 | 0 | 1 | H5 = TRUE | ✅ Correcto |
+- **3 interactive switches** linked to variables B1, B2 and B3, allowing simulation of sensor states during simulation
+- **5 indicator lamps** linked to H1, H2, H3, H4 and H5, with differentiated colors for each state
+- **Descriptive text labels** for each element
 
-> 📷 **[Insertar captura del HMI en simulación mostrando H4 activo (estado inicial)]**
+**Lamp colors:**
+| Lamp | Color | State |
+|------|-------|-------|
+| H1 | Green | Level correct |
+| H2 | Yellow | Level too low |
+| H3 | Red | Overflow |
+| H4 | Gray | Tank empty |
+| H5 | Bright red | Sensor error |
 
-> 📷 **[Insertar captura del HMI mostrando H1 activo (B1 y B2 encendidos)]**
+> 📷 **[Insert screenshot of the HMI in design mode]**
 
-> 📷 **[Insertar captura del HMI mostrando H5 activo (combinación de error)]**
-
----
-
-## 7. Esquema del Circuito en Hardware
-
-El circuito fue montado en una protoboard de 400 puntos conectada a un Arduino UNO R3 compatible (chipset CH340). Los pulsadores simulan los sensores del tanque y los LEDs simulan los indicadores luminosos.
-
-**Mapeo de pines:**
-
-| Variable | Tipo | Pin Arduino | Dirección OpenPLC |
-|----------|------|-------------|-------------------|
-| B1 | Entrada (pulsador) | Pin 2 | %IX0.0 |
-| B2 | Entrada (pulsador) | Pin 3 | %IX0.1 |
-| B3 | Entrada (pulsador) | Pin 4 | %IX0.2 |
-| H1 | Salida (LED verde) | Pin 8 | %QX0.0 |
-| H2 | Salida (LED amarillo) | Pin 9 | %QX0.1 |
-| H3 | Salida (LED rojo) | Pin 10 | %QX0.2 |
-| H4 | Salida (LED gris/blanco) | Pin 11 | %QX0.3 |
-| H5 | Salida (LED rojo) | Pin 12 | %QX0.4 |
-
-**Componentes utilizados:**
-| Componente | Cantidad | Función |
-|------------|----------|---------|
-| Arduino UNO R3 (compatible CH340) | 1 | Ejecución del runtime de OpenPLC |
-| Pulsadores | 3 | Simular sensores B1, B2, B3 |
-| LEDs (rojo, verde, amarillo, blanco) | 5 | Indicadores H1 a H5 |
-| Resistencias 220Ω | 5 | Limitación de corriente para LEDs |
-| Resistencias 10kΩ | 3 | Pull-down para entradas |
-| Protoboard 400 puntos | 1 | Montaje del circuito |
-| Cables jumper macho-macho | 20 | Conexiones |
-| Cable USB tipo A-B | 1 | Programación y alimentación |
-
-> 📷 **[Insertar foto del circuito montado en la protoboard]**
-
-> 📷 **[Insertar esquema del circuito — diagrama de conexiones]**
+> 📷 **[Insert screenshot of the HMI in simulation mode with an active combination]**
 
 ---
 
-## 8. Implementación en OpenPLC
+## 6. Simulation and Validation in CODESYS
 
-El programa Ladder fue replicado en **OpenPLC Editor v4** y compilado para la placa **Arduino UNO R3**. El firmware generado fue cargado directamente al Arduino mediante el puerto serial COM3.
+The simulation was performed using the virtual simulator **CODESYS Control Win V3**, without the need for physical hardware. All 8 possible sensor combinations were tested:
 
-**Variables declaradas en OpenPLC:**
+| Test | B3 | B2 | B1 | Expected result | Obtained result |
+|------|----|----|----|--------------------|----------------|
+| 1 | 0 | 0 | 0 | H4 = TRUE | ✅ Correct |
+| 2 | 0 | 0 | 1 | H2 = TRUE | ✅ Correct |
+| 3 | 0 | 1 | 1 | H1 = TRUE | ✅ Correct |
+| 4 | 1 | 1 | 1 | H3 = TRUE | ✅ Correct |
+| 5 | 0 | 1 | 0 | H5 = TRUE | ✅ Correct |
+| 6 | 1 | 0 | 0 | H5 = TRUE | ✅ Correct |
+| 7 | 1 | 1 | 0 | H5 = TRUE | ✅ Correct |
+| 8 | 1 | 0 | 1 | H5 = TRUE | ✅ Correct |
 
-| Variable | Clase | Tipo | Dirección |
-|----------|-------|------|-----------|
+> 📷 **[Insert screenshot of HMI in simulation showing H4 active (initial state)]**
+
+> 📷 **[Insert screenshot of HMI showing H1 active (B1 and B2 on)]**
+
+> 📷 **[Insert screenshot of HMI showing H5 active (error combination)]**
+
+---
+
+## 7. Hardware Circuit Schematic
+
+The circuit was assembled on a 400-point breadboard connected to a compatible Arduino UNO R3 (CH340 chipset). The pushbuttons simulate the tank sensors and the LEDs simulate the light indicators.
+
+**Pin mapping:**
+
+| Variable | Type | Arduino Pin | OpenPLC Address |
+|----------|------|-------------|-----------------|
+| B1 | Input (pushbutton) | Pin 2 | %IX0.0 |
+| B2 | Input (pushbutton) | Pin 3 | %IX0.1 |
+| B3 | Input (pushbutton) | Pin 4 | %IX0.2 |
+| H1 | Output (green LED) | Pin 8 | %QX0.0 |
+| H2 | Output (yellow LED) | Pin 9 | %QX0.1 |
+| H3 | Output (red LED) | Pin 10 | %QX0.2 |
+| H4 | Output (white LED) | Pin 11 | %QX0.3 |
+| H5 | Output (red LED) | Pin 12 | %QX0.4 |
+
+**Components used:**
+| Component | Quantity | Function |
+|-----------|----------|---------|
+| Arduino UNO R3 (compatible CH340) | 1 | OpenPLC runtime execution |
+| Pushbuttons | 3 | Simulate sensors B1, B2, B3 |
+| LEDs (red, green, yellow, white) | 5 | Indicators H1 to H5 |
+| 220Ω resistors | 5 | Current limiting for LEDs |
+| 10kΩ resistors | 3 | Pull-down for inputs |
+| 400-point breadboard | 1 | Circuit assembly |
+| Male-to-male jumper wires | 20 | Connections |
+| USB type A-B cable | 1 | Programming and power supply |
+
+> 📷 **[Insert photo of the circuit assembled on the breadboard]**
+
+> 📷 **[Insert circuit schematic – wiring diagram]**
+
+---
+
+## 8. OpenPLC Implementation
+
+The Ladder program was replicated in **OpenPLC Editor v4** and compiled for the **Arduino UNO R3** board. The generated firmware was uploaded directly to the Arduino via serial port COM3.
+
+**Variables declared in OpenPLC:**
+
+| Variable | Class | Type | Address |
+|----------|-------|------|---------|
 | B1 | Input | BOOL | %IX0.0 |
 | B2 | Input | BOOL | %IX0.1 |
 | B3 | Input | BOOL | %IX0.2 |
@@ -209,54 +208,54 @@ El programa Ladder fue replicado en **OpenPLC Editor v4** y compilado para la pl
 | H4 | Output | BOOL | %QX0.3 |
 | H5 | Output | BOOL | %QX0.4 |
 
-**Proceso de carga:**
-1. Se diseñó el Ladder en OpenPLC Editor replicando la lógica de CODESYS
-2. Se seleccionó **Arduino UNO** como dispositivo target
-3. Se seleccionó el puerto **COM3**
-4. Se compiló y cargó exitosamente — el sketch ocupa solo 2468 bytes (7%) de la memoria del Arduino
+**Upload process:**
+1. The Ladder was designed in OpenPLC Editor replicating the CODESYS logic
+2. **Arduino UNO** was selected as the target device
+3. Port **COM3** was selected
+4. Successfully compiled and uploaded — the sketch uses only 2468 bytes (7%) of the Arduino's memory
 
-> 📷 **[Insertar captura del Ladder en OpenPLC Editor]**
+> 📷 **[Insert screenshot of the Ladder in OpenPLC Editor]**
 
-> 📷 **[Insertar captura de la tabla de variables en OpenPLC]**
+> 📷 **[Insert screenshot of the variables table in OpenPLC]**
 
-> 📷 **[Insertar captura del log de compilación exitosa]**
-
----
-
-## 9. Validación con Hardware Real
-
-Con el firmware cargado en el Arduino, se probaron las 4 combinaciones válidas presionando los pulsadores físicos:
-
-| Prueba | Pulsadores activos | LED encendido | Resultado |
-|--------|-------------------|---------------|-----------|
-| Tanque vacío | Ninguno | H4 | ✅ Correcto |
-| Nivel muy bajo | B1 | H2 | ✅ Correcto |
-| Nivel correcto | B1 + B2 | H1 | ✅ Correcto |
-| Desbordamiento | B1 + B2 + B3 | H3 | ✅ Correcto |
-
-> 📷 **[Insertar foto del hardware mostrando H4 encendido (tanque vacío)]**
-
-> 📷 **[Insertar foto del hardware mostrando H1 encendido (nivel correcto)]**
-
-> 🎥 **[Insertar enlace al video de demostración]**
+> 📷 **[Insert screenshot of the successful compilation log]**
 
 ---
 
-## 10. Conclusiones
+## 9. Hardware Validation
 
-- La lógica combinacional Ladder permite implementar de forma clara y eficiente el monitoreo de niveles de un tanque industrial, traduciendo directamente las ecuaciones booleanas en redes de contactos y bobinas.
+With the firmware loaded on the Arduino, the 4 valid combinations were tested by pressing the physical pushbuttons:
 
-- CODESYS demostró ser una herramienta poderosa para el diseño y simulación de programas PLC, permitiendo verificar el correcto funcionamiento de la lógica antes de implementarla en hardware real.
+| Test | Active pushbuttons | LED on | Result |
+|------|-------------------|--------|--------|
+| Tank empty | None | H4 | ✅ Correct |
+| Level too low | B1 | H2 | ✅ Correct |
+| Level correct | B1 + B2 | H1 | ✅ Correct |
+| Overflow | B1 + B2 + B3 | H3 | ✅ Correct |
 
-- OpenPLC permitió validar la solución en hardware real con un Arduino UNO, demostrando que las herramientas open-source son una alternativa viable y económica a los PLCs industriales tradicionales.
+> 📷 **[Insert photo of hardware showing H4 on (tank empty)]**
 
-- La detección de errores de sensor mediante la señal H5 es un ejemplo práctico de cómo los sistemas de automatización pueden incluir mecanismos de seguridad y diagnóstico, mejorando la confiabilidad del proceso.
+> 📷 **[Insert photo of hardware showing H1 on (correct level)]**
 
-- El proyecto integró exitosamente el ciclo completo de desarrollo: diseño lógico → simulación → implementación en hardware → validación.
+> 🎥 **[Insert link to demonstration video]**
 
 ---
 
-## 11. Referencias
+## 10. Conclusions
+
+- Combinational Ladder logic enables clear and efficient implementation of industrial tank level monitoring, directly translating Boolean equations into contact and coil networks.
+
+- CODESYS proved to be a powerful tool for PLC program design and simulation, allowing verification of the logic's correct operation before implementing it on real hardware.
+
+- OpenPLC enabled validation of the solution on real hardware with an Arduino UNO, demonstrating that open-source tools are a viable and cost-effective alternative to traditional industrial PLCs.
+
+- Sensor error detection through the H5 signal is a practical example of how automation systems can include safety and diagnostic mechanisms, improving process reliability.
+
+- The project successfully integrated the complete development cycle: logic design → simulation → hardware implementation → validation.
+
+---
+
+## 11. References
 
 [1] OpenPLC Project, "OpenPLC Runtime," *openplcproject.com*, 2024. [Online]. Available: https://openplcproject.com
 
@@ -268,4 +267,4 @@ Con el firmware cargado en el Arduino, se probaron las 4 combinaciones válidas 
 
 [5] M. P. Groover, *Automation, Production Systems, and Computer-Integrated Manufacturing*, 4th ed. Pearson, 2022.
 
-[6] G. Giannini, "RA2.3 – Monitoreo de Nivel de Tanque," *GitHub Wiki*, 2026. [Online]. Available: https://github.com/gianni28/RA2.3/wiki/RA2.3-Wiki
+[6] G. Raffa Fiorello, "RA2.3 – Liquid Tank Level Monitoring," *GitHub Wiki*, 2026. [Online]. Available: https://github.com/gianni28/RA2.3/wiki/RA2.3-Wiki

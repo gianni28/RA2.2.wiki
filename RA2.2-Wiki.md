@@ -237,7 +237,7 @@ With the firmware loaded on the Arduino, the 4 valid combinations were tested by
 
 > 📷 **[Insert photo of hardware showing H1 on (correct level)]**
 
-> 🎥 **(https://youtu.be/-0VYJbcyack)**
+> 🎥 **[RA2.2 Tanque Ladder](https://youtu.be/-0VYJbcyack)**
 
 ---
 

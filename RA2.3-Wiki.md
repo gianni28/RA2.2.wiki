@@ -266,5 +266,3 @@ With the firmware loaded on the Arduino, the 4 valid combinations were tested by
 [4] K. Stouffer, J. Falco, and K. Scarfone, "Guide to Industrial Control Systems (ICS) Security," *NIST Special Publication 800-82*, National Institute of Standards and Technology, 2023. [Online]. Available: https://doi.org/10.6028/NIST.SP.800-82r3
 
 [5] M. P. Groover, *Automation, Production Systems, and Computer-Integrated Manufacturing*, 4th ed. Pearson, 2022.
-
-[6] G. Raffa Fiorello, "RA2.3 – Liquid Tank Level Monitoring," *GitHub Wiki*, 2026. [Online]. Available: https://github.com/gianni28/RA2.3/wiki/RA2.3-Wiki

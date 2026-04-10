@@ -184,7 +184,8 @@ The circuit was assembled on a 400-point breadboard connected to a compatible Ar
 
 > **![WhatsApp Image 2026-04-09 at 20 27 57](https://github.com/user-attachments/assets/f291647e-7fab-49e4-8953-bd758a0ef1dc)**
 > **![WhatsApp Image 2026-04-09 at 20 27 58](https://github.com/user-attachments/assets/6c1ed77d-3bdd-4911-ae44-888bc0f55f8f)**
-> **![WhatsApp Image 2026-04-09 at 20 27 57](https://github.com/user-attachments/assets/09bd76de-80c4-454d-9887-5fa36a442285)**
+> **![WhatsApp Image 2026-04-09 at 20 27 58 (1)](https://github.com/user-attachments/assets/b8f095d4-4834-427c-9b75-75af19a1ff3e)**
+
 
 
 ---

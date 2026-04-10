@@ -34,8 +34,8 @@ The system monitors the level of a chemical liquid tank using three binary senso
 **Inputs (Sensors):**
 | Variable | Description |
 |----------|-------------|
-| B1 | Tank empty sensor (bottom) |
-| B2 | Minimum fill level sensor (middle) |
+| B1 | Minimum fill level sensor (bottom) |
+| B2 | Correct level sensor (middle) |
 | B3 | Overflow sensor (top) |
 
 **Outputs (Indicators):**
@@ -104,8 +104,7 @@ END_VAR
 | 4 | B1 · B2 · B3 | H3 – Overflow |
 | 5 | (B3·/B2) + (B2·/B1) + (B3·/B1) | H5 – Error |
 
-> 📷 **[Insert screenshot of the complete Ladder program in CODESYS]**
-
+> 📷 **[<img width="773" height="615" alt="image" src="https://github.com/user-attachments/assets/373717a5-9465-412d-a7d4-d60c59f35a9a" />]**
 > 📷 **[Insert screenshot of the GVL with declared variables]**
 
 ---
@@ -125,7 +124,7 @@ The HMI was designed in CODESYS Visualization and includes the following element
 | H2 | Yellow | Level too low |
 | H3 | Red | Overflow |
 | H4 | Gray | Tank empty |
-| H5 | Bright red | Sensor error |
+| H5 | Red | Sensor error |
 
 > 📷 **[Insert screenshot of the HMI in design mode]**
 
@@ -266,3 +265,7 @@ With the firmware loaded on the Arduino, the 4 valid combinations were tested by
 [4] K. Stouffer, J. Falco, and K. Scarfone, "Guide to Industrial Control Systems (ICS) Security," *NIST Special Publication 800-82*, National Institute of Standards and Technology, 2023. [Online]. Available: https://doi.org/10.6028/NIST.SP.800-82r3
 
 [5] M. P. Groover, *Automation, Production Systems, and Computer-Integrated Manufacturing*, 4th ed. Pearson, 2022.
+
+---
+
+> **AI Usage Disclosure:** During the development of this project, AI assistance (Claude by Anthropic) was used as a support tool for documentation structuring, troubleshooting, and technical guidance. All design decisions, implementation, testing, and validation were carried out by the student. The AI did not replace the student's understanding or execution of the work.

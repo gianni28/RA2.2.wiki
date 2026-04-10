@@ -127,9 +127,9 @@ The HMI was designed in CODESYS Visualization and includes the following element
 | H4 | Gray | Tank empty |
 | H5 | Red | Sensor error |
 
-> 📷 **[Insert screenshot of the HMI in design mode]**
+> **<img width="698" height="390" alt="image" src="https://github.com/user-attachments/assets/b7818a99-87d0-4ef2-89c8-d23ad4346221" />**
 
-> 📷 **[Insert screenshot of the HMI in simulation mode with an active combination]**
+> **<img width="661" height="399" alt="image" src="https://github.com/user-attachments/assets/8336bafa-977e-4926-a392-f90c09bffca0" />**
 
 ---
 
@@ -148,11 +148,8 @@ The simulation was performed using the virtual simulator **CODESYS Control Win V
 | 7 | 1 | 1 | 0 | H5 = TRUE | ✅ Correct |
 | 8 | 1 | 0 | 1 | H5 = TRUE | ✅ Correct |
 
-> 📷 **[Insert screenshot of HMI in simulation showing H4 active (initial state)]**
-
-> 📷 **[Insert screenshot of HMI showing H1 active (B1 and B2 on)]**
-
-> 📷 **[Insert screenshot of HMI showing H5 active (error combination)]**
+> **<img width="631" height="352" alt="image" src="https://github.com/user-attachments/assets/01392bd1-e013-430c-8b28-c16c421b12fb" />**
+> **<img width="615" height="345" alt="image" src="https://github.com/user-attachments/assets/6ea6114e-0b88-4a6a-a4ec-80286715d0ad" />**
 
 ---
 
@@ -185,9 +182,10 @@ The circuit was assembled on a 400-point breadboard connected to a compatible Ar
 | Male-to-male jumper wires | 20 | Connections |
 | USB type A-B cable | 1 | Programming and power supply |
 
-> 📷 **[Insert photo of the circuit assembled on the breadboard]**
+> **![WhatsApp Image 2026-04-09 at 20 27 57](https://github.com/user-attachments/assets/f291647e-7fab-49e4-8953-bd758a0ef1dc)**
+> **![WhatsApp Image 2026-04-09 at 20 27 58](https://github.com/user-attachments/assets/6c1ed77d-3bdd-4911-ae44-888bc0f55f8f)**
+> **![WhatsApp Image 2026-04-09 at 20 27 57](https://github.com/user-attachments/assets/09bd76de-80c4-454d-9887-5fa36a442285)**
 
-> 📷 **[Insert circuit schematic – wiring diagram]**
 
 ---
 
@@ -214,11 +212,13 @@ The Ladder program was replicated in **OpenPLC Editor v4** and compiled for the 
 3. Port **COM3** was selected
 4. Successfully compiled and uploaded — the sketch uses only 2468 bytes (7%) of the Arduino's memory
 
-> 📷 **[Insert screenshot of the Ladder in OpenPLC Editor]**
+> **<img width="1057" height="332" alt="image" src="https://github.com/user-attachments/assets/faa79bc1-8b86-4cf3-a6fe-6d58e00cab34" />**
 
-> 📷 **[Insert screenshot of the variables table in OpenPLC]**
+> **<img width="1260" height="386" alt="image" src="https://github.com/user-attachments/assets/1543e957-69a4-4c66-95fb-c4401627116e" />**
 
-> 📷 **[Insert screenshot of the successful compilation log]**
+> **<img width="1248" height="374" alt="image" src="https://github.com/user-attachments/assets/cf33779a-c9ce-44d6-a90b-e299423f4fe3" />**
+
+> **<img width="1248" height="321" alt="image" src="https://github.com/user-attachments/assets/dba6ce2f-1978-4338-8ee4-a6661d06a292" />**
 
 ---
 
@@ -232,10 +232,6 @@ With the firmware loaded on the Arduino, the 4 valid combinations were tested by
 | Level too low | B1 | H2 | ✅ Correct |
 | Level correct | B1 + B2 | H1 | ✅ Correct |
 | Overflow | B1 + B2 + B3 | H3 | ✅ Correct |
-
-> 📷 **[Insert photo of hardware showing H4 on (tank empty)]**
-
-> 📷 **[Insert photo of hardware showing H1 on (correct level)]**
 
 > 🎥 **[RA2.2 Tanque Ladder](https://youtu.be/-0VYJbcyack)**
 
@@ -269,4 +265,4 @@ With the firmware loaded on the Arduino, the 4 valid combinations were tested by
 
 ---
 
-> **AI Usage Disclosure:** During the development of this project, AI assistance (Claude by Anthropic) was used as a support tool for documentation structuring, troubleshooting, and technical guidance. All design decisions, implementation, testing, and validation were carried out by the student. The AI did not replace the student's understanding or execution of the work.
+> **AI Usage Disclosure:** During the development of this project, AI assistance was used as a support tool for documentation structuring, troubleshooting, and technical guidance.

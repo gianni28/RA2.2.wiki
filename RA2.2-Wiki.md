@@ -104,8 +104,9 @@ END_VAR
 | 4 | B1 · B2 · B3 | H3 – Overflow |
 | 5 | (B3·/B2) + (B2·/B1) + (B3·/B1) | H5 – Error |
 
-> 📷 **[<img width="773" height="615" alt="image" src="https://github.com/user-attachments/assets/373717a5-9465-412d-a7d4-d60c59f35a9a" />]**
-> 📷 **[Insert screenshot of the GVL with declared variables]**
+>  **<img width="773" height="615" alt="image" src="https://github.com/user-attachments/assets/373717a5-9465-412d-a7d4-d60c59f35a9a" />**
+>  **<img width="832" height="358" alt="image" src="https://github.com/user-attachments/assets/21eed340-4c49-45f9-a05a-1db5ca96c8ee" />**
+>  **<img width="560" height="223" alt="image" src="https://github.com/user-attachments/assets/bbfd36ca-8606-4354-9189-709416f63a80" />**
 
 ---
 
